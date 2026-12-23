@@ -3,15 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gram-Schmidt Process Steps</title>
+  <title>Gram-Schmidt Process Lab</title>
+  <meta name="description" content="See the Gram-Schmidt process and QR decomposition happen in 3D, one projection at a time, with every number shown." />
 
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital@0;1&family=Libre+Franklin:wght@400;600;700&family=Noto+Serif+TC:wght@500&display=swap" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <link rel="stylesheet" href="./src/style.css" />
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
-
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prism-themes@1.9.0/themes/prism-nord.css" />
-  <script defer src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/prism.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-javascript.min.js"></script>
 
   <script type="importmap">
     {
@@ -21,742 +22,69 @@
       }
     }
   </script>
-
-  <style>
-    :root {
-      --bg-0: #0f1722;
-      --bg-1: #182332;
-      --bg-2: #223147;
-      --panel: rgba(24, 35, 50, 0.92);
-      --panel-soft: rgba(34, 49, 71, 0.86);
-      --line: rgba(216, 222, 233, 0.12);
-      --text: #e5edf7;
-      --muted: #8ca1bb;
-      --accent: #7cc7d9;
-      --accent-2: #ffb866;
-      --accent-3: #a2d886;
-      --danger: #f47c96;
-      --shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    html, body {
-      margin: 0;
-      min-height: 100%;
-      background:
-        radial-gradient(circle at top left, rgba(124, 199, 217, 0.2), transparent 24%),
-        radial-gradient(circle at top right, rgba(162, 216, 134, 0.16), transparent 18%),
-        linear-gradient(180deg, var(--bg-0), #0a1119 46%, #0b1220);
-      color: var(--text);
-      font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
-    }
-
-    body {
-      padding: 24px;
-    }
-
-    a.github-ribbon {
-      position: absolute;
-      top: 0;
-      right: 0;
-      z-index: 10;
-    }
-
-    .app-shell {
-      position: relative;
-      display: grid;
-      gap: 18px;
-      max-width: 1560px;
-      margin: 0 auto;
-    }
-
-    .panel {
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 24px;
-      box-shadow: var(--shadow);
-      backdrop-filter: blur(18px);
-    }
-
-    .topbar {
-      padding: 18px 20px;
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-      align-items: center;
-    }
-
-    .hero h1 {
-      margin: 0;
-      font-size: clamp(1.7rem, 3vw, 2.6rem);
-      letter-spacing: -0.04em;
-    }
-
-    .hero p {
-      margin: 8px 0 0;
-      color: var(--muted);
-      max-width: 60ch;
-      line-height: 1.45;
-    }
-
-    .controls {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: 12px;
-      margin-top: 14px;
-      align-items: end;
-    }
-
-    .control {
-      display: grid;
-      gap: 6px;
-    }
-
-    .control label,
-    .meta-card span,
-    .matrix-card header span,
-    .step-card header span {
-      color: var(--muted);
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-    }
-
-    select,
-    button,
-    input {
-      font: inherit;
-    }
-
-    select,
-    input[type="number"] {
-      width: 100%;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      background: rgba(255, 255, 255, 0.04);
-      color: var(--text);
-      border-radius: 14px;
-      padding: 11px 12px;
-      min-height: 44px;
-    }
-
-    button {
-      border: 0;
-      border-radius: 14px;
-      padding: 12px 14px;
-      min-height: 44px;
-      color: var(--bg-0);
-      background: linear-gradient(135deg, var(--accent), #a7e8f7);
-      font-weight: 700;
-      cursor: pointer;
-      transition: transform 140ms ease, box-shadow 140ms ease, opacity 140ms ease;
-    }
-
-    button:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 10px 20px rgba(124, 199, 217, 0.18);
-    }
-
-    button.secondary {
-      color: var(--text);
-      background: rgba(255, 255, 255, 0.07);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      box-shadow: none;
-    }
-
-    .floating-knowledge {
-      position: fixed;
-      right: 24px;
-      bottom: 24px;
-      width: 60px;
-      height: 60px;
-      min-height: 60px;
-      padding: 0;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 18px;
-      font-size: 1.5rem;
-      line-height: 1;
-      color: var(--text);
-      background: rgba(24, 35, 50, 0.96);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      z-index: 50;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
-    }
-
-    .workspace,
-    .matrix-stack,
-    .visual-grid,
-    .step-grid {
-      display: grid;
-      gap: 18px;
-    }
-
-    .workspace {
-      grid-template-columns: 1fr;
-    }
-
-    .matrix-trio {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 18px;
-    }
-
-    .matrix-card,
-    .visual-card,
-    .step-card,
-    .meta-card {
-      padding: 18px;
-    }
-
-    .matrix-card header,
-    .visual-card header,
-    .step-card header {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      margin-bottom: 14px;
-    }
-
-    .matrix-card h2,
-    .visual-card h2,
-    .step-card h2 {
-      margin: 0;
-      font-size: 1.05rem;
-      letter-spacing: -0.02em;
-    }
-
-    .step-card {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .visual-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .visual-card {
-      min-width: 0;
-    }
-
-    .visual-frame {
-      position: relative;
-      min-height: 340px;
-      border-radius: 20px;
-      overflow: hidden;
-      background:
-        radial-gradient(circle at top left, rgba(124, 199, 217, 0.14), transparent 30%),
-        linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.01));
-      border: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
-    .visual-canvas {
-      width: 100%;
-      height: 100%;
-      min-height: 340px;
-    }
-
-    .visual-note {
-      position: absolute;
-      left: 14px;
-      bottom: 14px;
-      max-width: min(260px, calc(100% - 28px));
-      padding: 10px 12px;
-      border-radius: 14px;
-      background: rgba(12, 19, 29, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      color: var(--muted);
-      line-height: 1.45;
-      font-size: 0.9rem;
-      backdrop-filter: blur(8px);
-    }
-
-    .matrix-grid {
-      display: grid;
-      gap: 8px;
-    }
-
-    .matrix-row {
-      display: grid;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .row-badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 54px;
-      padding: 8px 10px;
-      border-radius: 12px;
-      font-weight: 700;
-      color: #071019;
-    }
-
-    .matrix-cell {
-      min-width: 0;
-    }
-
-    .matrix-output {
-      min-height: 44px;
-      border-radius: 14px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-variant-numeric: tabular-nums;
-      color: var(--text);
-    }
-
-    .matrix-output.pending {
-      opacity: 0.35;
-    }
-
-    .meta-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 12px;
-    }
-
-    .meta-card strong {
-      display: block;
-      margin-top: 8px;
-      font-size: 1.1rem;
-    }
-
-    .step-grid {
-      grid-template-columns: 1.25fr 1fr;
-    }
-
-    .status-line {
-      display: flex;
-      justify-content: space-between;
-      gap: 16px;
-      align-items: center;
-      margin-bottom: 12px;
-      color: var(--muted);
-    }
-
-    .formula-box,
-    .log-box,
-    .warning-box {
-      border-radius: 18px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      background: var(--panel-soft);
-      padding: 16px;
-    }
-
-    .formula-box {
-      height: 124px;
-    }
-
-    .log-box {
-      height: 360px;
-      min-height: 240px;
-      max-height: 360px;
-      overflow: auto;
-      line-height: 1.55;
-      color: var(--text);
-    }
-
-    .log-entry {
-      display: grid;
-      grid-template-columns: 56px minmax(0, 1fr);
-      gap: 12px;
-      align-items: start;
-      padding: 10px 0;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-    }
-
-    .log-entry:last-child {
-      border-bottom: 0;
-    }
-
-    .log-step {
-      padding: 14px 0 0;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
-    .log-step:first-child {
-      padding-top: 0;
-      border-top: 0;
-    }
-
-    .log-step-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 8px;
-      padding: 0 0 10px;
-    }
-
-    .log-step-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 10px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      color: var(--text);
-      font-size: 0.82rem;
-      font-weight: 700;
-      letter-spacing: 0.01em;
-    }
-
-    .log-step-status {
-      color: var(--muted);
-      font-size: 0.82rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-    }
-
-    .log-step.current .log-step-header {
-      position: sticky;
-      top: 0;
-      z-index: 1;
-      background: linear-gradient(180deg, rgba(34, 49, 71, 0.98), rgba(34, 49, 71, 0.88));
-      border-radius: 14px;
-      padding: 10px 12px;
-      border: 1px solid rgba(124, 199, 217, 0.18);
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.16);
-    }
-
-    .log-step.current .log-step-badge {
-      background: rgba(124, 199, 217, 0.14);
-      border-color: rgba(124, 199, 217, 0.24);
-      color: var(--accent);
-    }
-
-    .log-index {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 28px;
-      padding: 0 10px;
-      border-radius: 999px;
-      background: rgba(124, 199, 217, 0.14);
-      border: 1px solid rgba(124, 199, 217, 0.22);
-      color: var(--accent);
-      font-size: 0.82rem;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .log-message {
-      min-width: 0;
-    }
-
-    .warning-box {
-      min-height: 76px;
-      visibility: hidden;
-      opacity: 0;
-      color: #ffdbe3;
-      border-color: rgba(244, 124, 150, 0.35);
-      background: rgba(244, 124, 150, 0.11);
-      transition: opacity 140ms ease;
-    }
-
-    .warning-box.visible {
-      visibility: visible;
-      opacity: 1;
-    }
-
-    .step-card-spacer {
-      flex: 1 1 auto;
-      min-height: 0;
-    }
-
-    .step-controls {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr)) 68px;
-      gap: 10px;
-      margin-top: 14px;
-    }
-
-    .progress-track {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin: 16px 0 12px;
-      width: 100%;
-    }
-
-    .progress-node {
-      position: relative;
-      flex: 1 1 0;
-      min-width: 0;
-      border-radius: 999px;
-      height: 10px;
-      background: rgba(255, 255, 255, 0.08);
-      overflow: hidden;
-    }
-
-    .progress-node::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      transform: scaleX(var(--fill, 0));
-      transform-origin: left center;
-      background: linear-gradient(90deg, var(--accent), var(--accent-3));
-    }
-
-    dialog {
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 24px;
-      width: min(840px, calc(100vw - 32px));
-      padding: 0;
-      background: #0f1824;
-      color: var(--text);
-      box-shadow: var(--shadow);
-    }
-
-    dialog::backdrop {
-      background: rgba(1, 6, 12, 0.72);
-      backdrop-filter: blur(8px);
-    }
-
-    .modal-shell {
-      padding: 20px;
-    }
-
-    .modal-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-
-    .modal-actions {
-      display: flex;
-      gap: 10px;
-    }
-
-    .modal-body {
-      color: #d9e5f3;
-      line-height: 1.65;
-    }
-
-    .modal-body pre {
-      border-radius: 16px;
-      padding: 14px;
-      overflow: auto;
-    }
-
-    .muted {
-      color: var(--muted);
-    }
-
-    @media (max-width: 1200px) {
-      .topbar,
-      .workspace,
-      .step-grid,
-      .matrix-trio {
-        grid-template-columns: 1fr;
-      }
-
-      .controls,
-      .meta-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-    }
-
-    @media (max-width: 760px) {
-      body {
-        padding: 14px;
-      }
-
-      .controls,
-      .meta-grid,
-      .step-controls {
-        grid-template-columns: 1fr;
-      }
-
-      .floating-knowledge {
-        right: 14px;
-        bottom: 14px;
-        width: 54px;
-        height: 54px;
-        min-height: 54px;
-      }
-
-      .matrix-row {
-        grid-template-columns: 1fr !important;
-      }
-
-      .row-badge {
-        width: fit-content;
-      }
-    }
-  </style>
 </head>
 <body>
-  <div class="app-shell">
-    <a class="github-ribbon" href="https://github.com/jason9075/Gram-Schmidt-Process-Steps" target="_blank" rel="noreferrer">
-      <img loading="lazy" decoding="async" width="149" height="149" src="https://github.blog/wp-content/uploads/2008/12/forkme_right_green_007200.png" alt="Fork me on GitHub" />
-    </a>
+  <header class="top band">
+    <h1 data-text="title">Gram-Schmidt Process Lab</h1>
+    <p data-text="intro">Turn three vectors into three perpendicular unit vectors. Remove one shadow at a time, and the lengths you measure on the way fill in R.</p>
+    <nav>
+      <a href="#why" data-text="whyLink">Why it works</a>
+      <button id="language" type="button" data-text="otherLanguage">中文</button>
+    </nav>
+  </header>
 
-    <section class="panel topbar">
-      <div class="hero">
-        <h1>Gram-Schmidt Process Lab</h1>
-        <p>Explore how a 3×3 input matrix becomes an orthogonal basis, an orthonormal basis, and finally a QR decomposition, one projection and normalization step at a time.</p>
+  <main>
+    <section class="stage">
+      <div class="view" id="view">
+        <div class="scene" id="scene"><div class="labels" id="labels" aria-hidden="true"></div></div>
+        <div class="view-tools">
+          <span data-text="drag">Drag to rotate</span>
+          <button id="reset-view" type="button" data-text="resetView">Reset view</button>
+          <label><input id="box" type="checkbox" /><span data-text="box">Box spanned by A</span></label>
+        </div>
+      </div>
+      <div class="lesson">
+        <div class="say" id="say" aria-live="polite">
+          <p class="count" id="count"></p>
+          <h2 id="step-title"></h2>
+          <p id="step-body"></p>
+        </div>
+        <div class="maths" id="maths"></div>
       </div>
     </section>
 
-    <section class="workspace">
-      <div class="matrix-stack">
-        <div class="matrix-trio">
-          <section class="panel matrix-card">
-            <header>
-              <h2>Input Matrix V</h2>
-              <span>A in QR decomposition</span>
-            </header>
-            <div id="input-matrix" class="matrix-grid"></div>
-            <div class="controls">
-              <div class="control">
-                <label for="sample-select">Sample</label>
-                <select id="sample-select">
-                  <option value="default">Balanced basis</option>
-                  <option value="random">Randomize</option>
-                  <option value="identity">Identity</option>
-                  <option value="dependent">Dependent set</option>
-                </select>
-              </div>
-              <div class="control">
-                <label>&nbsp;</label>
-                <button id="apply-sample" class="secondary">Apply</button>
-              </div>
-            </div>
-          </section>
-
-          <section class="panel matrix-card">
-            <header>
-              <h2>Orthogonal Output U</h2>
-              <span>Rows unlock after projection is committed</span>
-            </header>
-            <div id="output-matrix" class="matrix-grid"></div>
-          </section>
-
-          <section class="panel matrix-card">
-            <header>
-              <h2>Orthonormal Output E</h2>
-              <span>Q in QR decomposition</span>
-            </header>
-            <div id="normalized-matrix" class="matrix-grid"></div>
-          </section>
-
-          <section class="panel matrix-card">
-            <header>
-              <h2>Upper-Triangular R</h2>
-              <span>Projection coefficients build each column</span>
-            </header>
-            <div id="r-matrix" class="matrix-grid"></div>
-          </section>
-        </div>
-
-        <section class="panel meta-card">
-          <div class="meta-grid">
-            <div>
-              <span>Current Step</span>
-              <strong id="meta-step">1 / 1</strong>
-            </div>
-            <div>
-              <span>Current Vector</span>
-              <strong id="meta-vector">u₁</strong>
-            </div>
-            <div>
-              <span>Status</span>
-              <strong id="meta-status">Projection phase</strong>
-            </div>
-            <div>
-              <span>Rank Hint</span>
-              <strong id="meta-rank">Independent</strong>
-            </div>
-          </div>
-        </section>
+    <section class="playback band">
+      <div class="buttons">
+        <button id="restart" type="button" data-text="restart">Restart</button>
+        <button id="back" type="button" data-text="back">Back</button>
+        <button id="next" type="button" class="primary" data-text="next">Next step</button>
+        <button id="play" type="button">Play</button>
       </div>
+      <div class="rail" id="rail"></div>
     </section>
 
-    <section class="step-grid">
-      <section class="panel step-card">
-        <header>
-          <h2>Process Timeline</h2>
-          <span>Projection details and formula tracking</span>
-        </header>
-        <div class="status-line">
-          <div id="timeline-label">Projection 1 of 1</div>
-          <div id="timeline-mode">Manual playback</div>
-        </div>
-        <div id="progress-track" class="progress-track"></div>
-        <div id="formula-box" class="formula-box"></div>
-        <div id="warning-box" class="warning-box"></div>
-        <div class="step-card-spacer"></div>
-        <div class="step-controls">
-          <button id="prev-step" class="secondary">Back</button>
-          <button id="next-step">Next Step</button>
-          <button id="play-toggle" class="secondary">Play</button>
-          <button id="reset-steps" class="secondary">Reset</button>
-        </div>
-      </section>
-
-      <section class="panel step-card">
-        <header>
-          <h2>Calculation Log</h2>
-          <span>Read order: bottom → top</span>
-        </header>
-        <div id="log-box" class="log-box"></div>
-        <p class="muted" id="detail-hint">Each projection coefficient and diagonal norm is shown explicitly for this 3 × 3 example.</p>
-      </section>
+    <section class="matrices band" id="matrices">
+      <div class="matrix"><header><h2>A</h2><label for="sample" data-text="sample">Example</label><select id="sample"></select><button id="shuffle" type="button" data-text="shuffle" hidden>New random</button></header><div class="grid no-rows" id="matrix-a"></div></div>
+      <div class="operator" aria-hidden="true">=</div>
+      <div class="matrix"><header><h2>Q</h2><span data-text="matrixQ"></span></header><div class="grid no-rows" id="matrix-q"></div></div>
+      <div class="operator" aria-hidden="true">·</div>
+      <div class="matrix"><header><h2>R</h2><span data-text="matrixR"></span></header><div class="grid" id="matrix-r"></div></div>
+      <div class="matrix extra"><header><h2>U</h2><span data-text="matrixU"></span></header><div class="grid no-rows" id="matrix-u"></div></div>
     </section>
 
-    <section class="visual-grid">
-      <section class="panel visual-card">
-        <header>
-          <h2>Input Space V</h2>
-          <span>Original vectors and their span in R³</span>
-        </header>
-        <div class="visual-frame">
-          <div id="input-space-view" class="visual-canvas"></div>
-          <div class="visual-note" id="input-space-note">The three input vectors start from the origin. A translucent volume appears when they span a full 3D space.</div>
-        </div>
-      </section>
-
-      <section class="panel visual-card">
-        <header>
-          <h2>Orthonormal Frame E</h2>
-          <span>Unit vectors unlock with each normalization step</span>
-        </header>
-        <div class="visual-frame">
-          <div id="orthonormal-view" class="visual-canvas"></div>
-          <div class="visual-note" id="orthonormal-note">The orthonormal basis is revealed row by row. The active direction is highlighted during the current step.</div>
-        </div>
-      </section>
+    <section class="section band" id="work">
+      <h2 data-text="workTitle">The work so far</h2>
+      <p class="hint" data-text="workHint"></p>
+      <div class="columns" id="columns"></div>
     </section>
-  </div>
 
-  <button id="open-math" class="floating-knowledge" aria-label="Open math note">💡</button>
+    <section class="section band" id="try">
+      <h2 data-text="tryTitle">Predict, then check</h2>
+      <div class="cards" id="cards"></div>
+    </section>
 
-  <dialog id="math-modal">
-    <div class="modal-shell">
-      <div class="modal-header">
-        <div>
-          <strong>Math Principle</strong>
-          <div class="muted">Gram-Schmidt orthogonalization and projection geometry</div>
-        </div>
-        <div class="modal-actions">
-          <button id="language-toggle" class="secondary" type="button">Eng/中</button>
-          <button id="close-math" class="secondary" type="button">Close</button>
-        </div>
-      </div>
-      <div id="math-content" class="modal-body"></div>
-    </div>
-  </dialog>
+    <section class="section band" id="why"></section>
+  </main>
 
   <script type="module" src="./src/main.js"></script>
 </body>
